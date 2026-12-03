@@ -32,20 +32,32 @@ export default function OrdersScreen() {
     <Screen
       title={t('tabs.orders')}
       right={
-        <View style={styles.toggle}>
-          {(['month', 'week'] as const).map((m) => (
-            <Pressable
-              key={m}
-              onPress={() => setMode(m)}
-              style={[styles.toggleItem, mode === m && styles.toggleActive]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: mode === m }}
-            >
-              <Text style={[styles.toggleText, mode === m && styles.toggleTextActive]}>
-                {t(m === 'week' ? 'orders.week' : 'orders.month')}
-              </Text>
-            </Pressable>
-          ))}
+        <View style={styles.headerRight}>
+          <View style={styles.toggle}>
+            {(['month', 'week'] as const).map((m) => (
+              <Pressable
+                key={m}
+                onPress={() => setMode(m)}
+                style={[styles.toggleItem, mode === m && styles.toggleActive]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: mode === m }}
+              >
+                <Text style={[styles.toggleText, mode === m && styles.toggleTextActive]}>
+                  {t(m === 'week' ? 'orders.week' : 'orders.month')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {/* Settings left the tab bar so New Order sits in the middle of five tabs (D22). */}
+          <Pressable
+            onPress={() => router.push('/settings')}
+            style={styles.gear}
+            accessibilityRole="button"
+            accessibilityLabel={t('tabs.settings')}
+            hitSlop={4}
+          >
+            <Icon name="settings-outline" size={26} />
+          </Pressable>
         </View>
       }
     >
@@ -318,6 +330,8 @@ function groupByDay(orders: Order[]): Section[] {
 }
 
 const styles = StyleSheet.create({
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  gear: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm },
   toggle: { flexDirection: 'row', backgroundColor: colors.tint, borderRadius: radius.pill, padding: 4 },
   toggleItem: { paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center', borderRadius: radius.pill },
   toggleActive: { backgroundColor: colors.surface },
