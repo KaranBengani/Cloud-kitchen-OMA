@@ -198,7 +198,7 @@ the link don't wake the Neon database (compute is billed for time awake, not que
 - **Items:** grouped by menu item id under the current menu name (renamed items stay one row); custom items by
   their typed name, ignoring case. Item sales are line totals **before** the order discount. Rankings switch between
   ₹ sales, quantity and how many orders included the item ("in 12 of 40 orders").
-- **App:** an Earnings tab in place of Settings, which moved to a gear icon on the Orders screen: six tabs pushed
+- **App:** an Earnings tab in place of Settings, which moved to a gear icon at the top right of every tab: six tabs pushed
   the centre New Order button off-centre (Karan's call, 3 Dec 2026). Month, Year or custom Dates; ‹ › to move; Compare adds a second period, defaulting to the
   previous month/year or the same number of days just before. Month view also shows the last 12 months.
 - **Charts are plain Views,** no chart library: nothing native to add, so it ships by OTA on runtime 1.2.0 without a
