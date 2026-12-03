@@ -3,6 +3,8 @@ import { api } from './api';
 import type {
   Customer,
   Due,
+  EarningsGrouping,
+  EarningsReport,
   Holiday,
   KitchenSettings,
   MenuItem,
@@ -74,6 +76,17 @@ export const useOrders = (from?: string, to?: string) =>
 // Web orders waiting for Accept / Decline (D19). Under ['orders'], so every order write refreshes it.
 export const useRequests = () =>
   useQuery({ queryKey: ['orders', 'requests'], queryFn: () => api<Order[]>('/orders/requests') });
+
+// Under ['orders'], so any order or payment write refreshes the Earnings tab too. Pass null to skip
+// (the comparison period when Compare is off).
+export const useEarnings = (range: { from: string; to: string; by: EarningsGrouping } | null) =>
+  useQuery({
+    queryKey: ['orders', 'earnings', range?.from, range?.to, range?.by],
+    queryFn: () => api<EarningsReport>(`/earnings?${new URLSearchParams(range!)}`),
+    enabled: range != null,
+    // Switching months goes back and forth a lot; keep the last report on screen while the next loads.
+    placeholderData: (previous) => previous,
+  });
 
 export const useOrder = (id: number) =>
   useQuery({ queryKey: keys.order(id), queryFn: () => api<Order>(`/orders/${id}`) });

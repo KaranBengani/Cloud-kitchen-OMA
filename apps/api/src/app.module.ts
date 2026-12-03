@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { ClientIpThrottlerGuard } from './common/client-ip-throttler.guard.js';
 import { CustomersModule } from './customers/customers.module.js';
+import { EarningsModule } from './earnings/earnings.module.js';
 import { type Env, validateEnv } from './config/env.js';
 import { typeormOptions } from './database/typeorm.options.js';
 import { HealthController } from './health/health.controller.js';
@@ -28,6 +29,7 @@ import { SettingsModule } from './settings/settings.module.js';
     MenuModule,
     CustomersModule,
     OrdersModule,
+    EarningsModule,
     HolidaysModule,
     SettingsModule,
     PushModule,

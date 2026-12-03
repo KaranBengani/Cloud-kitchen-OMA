@@ -132,3 +132,32 @@ export interface Holiday {
 export interface KitchenSettings {
   onlineOrdering: boolean;
 }
+
+// ---- Earnings (D22). Revenue = order value of booked/ready/delivered orders, by delivery date. ----
+
+export type EarningsGrouping = 'day' | 'month';
+
+export interface EarningsReport {
+  from: string;
+  to: string;
+  by: EarningsGrouping;
+  totals: {
+    revenuePaise: number;
+    collectedPaise: number;
+    discountPaise: number;
+    orders: number;
+    customers: number;
+  };
+  series: { period: string; revenuePaise: number; orders: number }[]; // 'YYYY-MM-DD' or 'YYYY-MM'
+  weekdays: { weekday: number; days: number; revenuePaise: number; orders: number }[]; // 1 = Monday
+  topDays: { date: string; revenuePaise: number; orders: number }[];
+  items: {
+    key: string;
+    menuItemId: number | null;
+    name: string;
+    unit: MenuUnit;
+    qty: number;
+    revenuePaise: number; // before the order discount
+    orders: number;
+  }[];
+}
