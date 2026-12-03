@@ -27,7 +27,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 13, fontWeight: '600' },
-        // Five labels share the width; with a large phone font they were cut off ("नया ऑ...").
+        // Six labels share the width; with a large phone font they were cut off ("नया ऑ...").
         tabBarAllowFontScaling: false,
         tabBarStyle: {
           height: 68 + bottom,
@@ -80,6 +80,7 @@ export default function TabsLayout() {
           tabBarBadgeStyle: { backgroundColor: colors.primary },
         }}
       />
+      <Tabs.Screen name="earnings" options={{ title: t('tabs.earnings'), tabBarIcon: icon('stats-chart-outline') }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('settings-outline') }} />
     </Tabs>
   );
