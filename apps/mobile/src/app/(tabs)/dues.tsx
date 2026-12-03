@@ -99,7 +99,7 @@ export default function DuesScreen() {
   };
 
   return (
-    <Screen title={t('tabs.dues')}>
+    <Screen title={t('tabs.dues')} settings>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={dues.isRefetching} onRefresh={() => void dues.refetch()} />}

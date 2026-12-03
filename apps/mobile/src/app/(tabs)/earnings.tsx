@@ -64,7 +64,7 @@ export default function EarningsScreen() {
   const before = comparing ? other.data : undefined;
 
   return (
-    <Screen title={t('earnings.title')} padded={false}>
+    <Screen title={t('earnings.title')} padded={false} settings>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
