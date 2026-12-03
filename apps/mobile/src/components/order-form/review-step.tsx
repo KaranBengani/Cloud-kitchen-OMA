@@ -1,8 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Badge, Button, Card, Chip, FormError, Icon } from '@/components/ui';
-import { longDate, parseISO, phone, quantity, rupees, time12, toISO } from '@/lib/format';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Badge, Button, Card, Chip, FormError, Icon, Stepper } from '@/components/ui';
+import { longDate, parseISO, phone, quantity, rupees, stepFor, time12, toISO } from '@/lib/format';
 import { type TranslationKey, useI18n } from '@/lib/i18n';
 import { useMenuNames } from '@/lib/menu-names';
 import { holidayOn, useHolidays } from '@/lib/queries';
@@ -101,6 +101,20 @@ export function ReviewStep({
       ),
     });
 
+  const setLineQty = (line: CartLine, qty: number) =>
+    update({ lines: draft.lines.map((l) => (l.key === line.key ? { ...l, qty } : l)) });
+
+  // Asks first: on a saved order a mis-tap would otherwise drop an item the customer wants.
+  const removeLine = (line: CartLine) =>
+    Alert.alert(t('review.removeItem', { name: itemName(line) }), undefined, [
+      { text: t('form.keepEditing'), style: 'cancel' },
+      {
+        text: t('items.remove'),
+        style: 'destructive',
+        onPress: () => update({ lines: draft.lines.filter((l) => l.key !== line.key) }),
+      },
+    ]);
+
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -127,28 +141,39 @@ export function ReviewStep({
         <Card>
           {draft.lines.map((line) => {
             const edited = line.unitPricePaise !== undefined;
+            const step = stepFor(line.unit);
             return (
-              <Pressable
-                key={line.key}
-                onPress={() => setEditing({ kind: 'price', line })}
-                style={({ pressed }) => [styles.line, pressed && styles.pressed]}
-              >
-                <View style={styles.flex}>
-                  <Text style={styles.lineName}>
-                    {itemName(line)} · {quantity(line.qty, line.unit)}
-                  </Text>
-                  <View style={styles.rateRow}>
-                    {edited ? <Text style={styles.struck}>{rupees(line.menuPricePaise)}</Text> : null}
-                    <Text style={[styles.rate, edited && styles.rateEdited]}>
-                      {rupees(unitPrice(line))}/{line.unit}
-                    </Text>
-                    <Icon name="pencil" size={14} color={colors.muted} />
-                    {edited ? <Badge label={t('review.edited')} tone="accent" /> : null}
-                    {line.menuItemId == null ? <Badge label={t('review.custom')} tone="danger" /> : null}
+              <View key={line.key} style={styles.line}>
+                <Pressable
+                  onPress={() => setEditing({ kind: 'price', line })}
+                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                >
+                  <View style={styles.flex}>
+                    <Text style={styles.lineName}>{itemName(line)}</Text>
+                    <View style={styles.rateRow}>
+                      {edited ? <Text style={styles.struck}>{rupees(line.menuPricePaise)}</Text> : null}
+                      <Text style={[styles.rate, edited && styles.rateEdited]}>
+                        {rupees(unitPrice(line))}/{line.unit}
+                      </Text>
+                      <Icon name="pencil" size={14} color={colors.muted} />
+                      {edited ? <Badge label={t('review.edited')} tone="accent" /> : null}
+                      {line.menuItemId == null ? <Badge label={t('review.custom')} tone="danger" /> : null}
+                    </View>
                   </View>
+                  <Text style={styles.amount}>{rupees(lineTotal(line))}</Text>
+                </Pressable>
+                <View style={styles.qtyRow}>
+                  <Pressable onPress={() => removeLine(line)} hitSlop={8} accessibilityRole="button">
+                    <Text style={styles.remove}>{t('items.remove')}</Text>
+                  </Pressable>
+                  {/* Minus stops at one step; taking an item off is the explicit Remove above. */}
+                  <Stepper
+                    label={quantity(line.qty, line.unit)}
+                    onMinus={() => setLineQty(line, Math.max(step, +(line.qty - step).toFixed(3)))}
+                    onPlus={() => setLineQty(line, +(line.qty + step).toFixed(3))}
+                  />
                 </View>
-                <Text style={styles.amount}>{rupees(lineTotal(line))}</Text>
-              </Pressable>
+              </View>
             );
           })}
         </Card>
@@ -355,13 +380,13 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: serif, fontSize: font.title, fontWeight: '700', color: colors.text, marginTop: space.md },
   link: { fontSize: font.label, fontWeight: '700', color: colors.primary },
   line: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: space.sm,
     paddingVertical: space.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  remove: { fontSize: font.label, color: colors.danger, fontWeight: '600' },
   lineName: { fontSize: font.body, fontWeight: '700', color: colors.text },
   rateRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   rate: { fontSize: font.label, color: colors.muted },
