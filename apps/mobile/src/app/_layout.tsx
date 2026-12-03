@@ -64,6 +64,7 @@ function RootNavigator() {
         <Stack.Screen name="order/[id]/bill" />
         <Stack.Screen name="menu-item/[id]" />
         <Stack.Screen name="holidays" />
+        <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={!isLoggedIn}>
         <Stack.Screen name="login" />

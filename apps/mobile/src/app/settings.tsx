@@ -46,7 +46,7 @@ export default function SettingsScreen() {
     ]);
 
   return (
-    <Screen title={t('tabs.settings')}>
+    <Screen title={t('tabs.settings')} back>
       <Text style={styles.label}>{t('settings.language')}</Text>
       <View style={styles.languages}>
         {LANGUAGES.map((l) => {
