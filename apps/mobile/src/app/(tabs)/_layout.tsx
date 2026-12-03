@@ -80,7 +80,7 @@ export default function TabsLayout() {
           tabBarBadgeStyle: { backgroundColor: colors.primary },
         }}
       />
-      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('settings-outline') }} />
+      <Tabs.Screen name="earnings" options={{ title: t('tabs.earnings'), tabBarIcon: icon('stats-chart-outline') }} />
     </Tabs>
   );
 }

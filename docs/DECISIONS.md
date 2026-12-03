@@ -17,6 +17,8 @@ then owns V1b.
 - **Phase 3 (V1b):** Karan builds earnings, costs, profit, time and broadcast features himself; Claude goes back to mentor mode.
 **Why:** parents get a working app quickly; Karan learns on a real, used codebase; the backend-heavy V1b
 (aggregations, reporting) is fully his work.
+**Revised 3 Dec 2026:** Karan chose to have Claude build the Earnings tab end to end as well (D22), to get it to
+his parents sooner; he reviews it like the V1a PRs. Costs, profit, time and broadcast are still his to build.
 
 ## D2. Stack and free hosting (Accepted, 2 Nov 2026)
 - **App:** Expo (React Native) + TypeScript + Expo Router, Android only.
@@ -182,3 +184,24 @@ the link don't wake the Neon database (compute is billed for time awake, not que
   `orders` until they update.
 - **Orders added in the app alert the other phones** ("New order #N added", same chime); the adding phone sends its
   push token in `X-Push-Token` and is left out. A 1.1.0 phone doesn't send it, so it also alerts itself.
+
+## D22. Earnings tab (Accepted, 3 Dec 2026; Claude builds, see D1 revision)
+- **Revenue = order value** (`total_paise`, after the order discount) of `booked`, `ready` and `delivered` orders,
+  counted on their **delivery date**. Unaccepted requests, declined and cancelled orders don't count. "Received"
+  (`paid_paise` on those same orders) is shown next to it, with what's still to collect.
+  Rejected: money received by payment date (an advance paid in October for a November order would land in October).
+- **One endpoint, `GET /earnings?from&to&by=day|month`:** totals, a gap-free series (`generate_series`, zero rows
+  included so two periods line up bar for bar), weekday stats with the number of each weekday in the range (so
+  averages aren't skewed by a month with five Sundays), the top 5 days, and per-item totals. **Comparing is two
+  calls** from the app: month on month, year on year and custom vs custom all work the same way, and the server
+  stays one simple read. Ranges are limited to 3 years.
+- **Items:** grouped by menu item id under the current menu name (renamed items stay one row); custom items by
+  their typed name, ignoring case. Item sales are line totals **before** the order discount. Rankings switch between
+  ₹ sales, quantity and how many orders included the item ("in 12 of 40 orders").
+- **App:** an Earnings tab in place of Settings, which moved to a gear icon at the top right of every tab: six tabs pushed
+  the centre New Order button off-centre (Karan's call, 3 Dec 2026). Month, Year or custom Dates; ‹ › to move; Compare adds a second period, defaulting to the
+  previous month/year or the same number of days just before. Month view also shows the last 12 months.
+- **Charts are plain Views,** no chart library: nothing native to add, so it ships by OTA on runtime 1.2.0 without a
+  new APK. Current period is rust (`#A93611`), the compared one dark mustard (`#B8860B`); the pair passes the
+  dataviz palette validator (colour-blind separation, 3:1 on white) and a legend is always shown when comparing.
+  Tapping a bar shows its exact numbers (no hover on a phone).

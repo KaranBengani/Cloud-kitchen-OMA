@@ -31,6 +31,7 @@ export default function OrdersScreen() {
   return (
     <Screen
       title={t('tabs.orders')}
+      settings
       right={
         <View style={styles.toggle}>
           {(['month', 'week'] as const).map((m) => (

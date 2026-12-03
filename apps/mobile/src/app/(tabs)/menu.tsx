@@ -73,7 +73,7 @@ export default function MenuScreen() {
   };
 
   return (
-    <Screen title={t('tabs.menu')}>
+    <Screen title={t('tabs.menu')} settings>
       {content()}
       <Pressable
         onPress={() => router.push({ pathname: '/menu-item/[id]', params: { id: 'new' } })}
